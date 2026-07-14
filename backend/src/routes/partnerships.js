@@ -1,0 +1,13 @@
+import { Router } from 'express';
+import * as controller from '../controllers/partnershipController.js';
+import { authenticate, authorizePermissions } from '../middleware/auth.js';
+import { PERMISSIONS as P } from '../config/permissions.js';
+import { validate, validateParams, validateQuery } from '../middleware/validate.js';
+import { createPartnershipSchema, updatePartnershipSchema } from '../validations/operationalSchemas.js';
+import { partnershipListQuerySchema, uuidParamSchema } from '../validations/requestSchemas.js';
+const router=Router();
+router.post('/',validate(createPartnershipSchema),controller.create);
+router.get('/',authenticate,authorizePermissions(P.PARTNERSHIP_READ),validateQuery(partnershipListQuerySchema),controller.getAll);
+router.get('/:id',authenticate,authorizePermissions(P.PARTNERSHIP_READ),validateParams(uuidParamSchema),controller.getById);
+router.patch('/:id/status',authenticate,authorizePermissions(P.PARTNERSHIP_UPDATE),validateParams(uuidParamSchema),validate(updatePartnershipSchema),controller.updateStatus);
+export default router;

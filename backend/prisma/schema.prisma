@@ -1,0 +1,469 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  label       String
+  description String?
+  permissions String[]
+  isSystem    Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  users            User[]
+  staffInvitations StaffInvitation[]
+
+  @@index([name])
+  @@index([isSystem])
+}
+
+enum AccountStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+  DISABLED
+}
+
+enum ClientType {
+  FARMER
+  COOPERATIVE
+  PACKHOUSE
+  EXPORTER
+  AGRIBUSINESS
+  OTHER
+}
+
+enum RequestStatus {
+  NEW
+  CONTACTED
+  ASSESSING
+  TRIAL_APPROVED
+  APPROVED
+  FULFILLED
+  REJECTED
+}
+
+enum CustomerType {
+  WHOLESALE
+  RETAIL
+  DISTRIBUTOR
+  PROCESSOR
+}
+
+enum ProduceType {
+  HASS
+  FUERTE
+  REED
+}
+
+enum BatchStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+  PACKAGED
+  SHIPPED
+}
+
+enum QCResult {
+  PASS
+  FAIL
+  CONDITIONAL
+}
+
+enum SupplyStatus {
+  ACTIVE
+  INACTIVE
+  ONBOARDING
+}
+
+enum ProcessingStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum PartnershipType {
+  DISTRIBUTOR
+  RETAILER
+  PROCESSOR
+  LOGISTICS
+  OTHER
+}
+
+enum PartnershipStatus {
+  PENDING
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  name          String
+  password      String?
+  roleName      String        @default("CLIENT")
+  accountStatus AccountStatus @default(ACTIVE)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  role               Role               @relation(fields: [roleName], references: [name])
+  assignedRequests   ProductRequest[]   @relation("AssignedUser")
+  ownedRequests      ProductRequest[]   @relation("RequestOwner")
+  assignedPartnerships PartnershipInquiry[] @relation("AssignedPartnership")
+  clientProfile      ClientProfile?
+  customer           Customer?
+  farmer             Farmer?
+  requestActivities  RequestActivity[]  @relation("RequestActivityActor")
+  auditLogs          AuditLog[]         @relation("AuditActor")
+  notifications      Notification[]
+  sentInvitations    StaffInvitation[]  @relation("InvitationSender")
+
+  @@index([email])
+  @@index([roleName])
+  @@index([accountStatus])
+  @@index([accountStatus, createdAt, id])
+  @@index([roleName, createdAt, id])
+}
+
+model ClientProfile {
+  id              String        @id @default(uuid())
+  clientType      ClientType
+  province        String?
+  district        String?
+  sector          String?
+  produceTypes    ProduceType[] @default([])
+  estimatedVolume Float?
+  memberCount     Int?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([clientType])
+}
+
+model ProductRequest {
+  id                  String        @id @default(uuid())
+  reference           String        @unique
+  company             String
+  contactName         String
+  email               String
+  phone               String?
+  produceType         ProduceType
+  quantity            Float
+  unit                String
+  customerType        CustomerType
+  status              RequestStatus @default(NEW)
+  deliveryDate        DateTime?
+  packagingPreference String?
+  purpose             String?
+  followUpDate        DateTime?
+  notes               String?
+  assignedUserId      String?
+  ownerUserId         String?
+  customerId          String?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  assignedUser  User?             @relation("AssignedUser", fields: [assignedUserId], references: [id])
+  ownerUser     User?             @relation("RequestOwner", fields: [ownerUserId], references: [id], onDelete: SetNull)
+  customer      Customer?         @relation(fields: [customerId], references: [id])
+  notes_records RequestNote[]
+  activities    RequestActivity[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@index([produceType])
+  @@index([customerType])
+  @@index([assignedUserId])
+  @@index([ownerUserId])
+  @@index([ownerUserId, createdAt, id])
+  @@index([status, createdAt])
+}
+
+model RequestNote {
+  id        String   @id @default(uuid())
+  content   String
+  authorId  String?
+  createdAt DateTime @default(now())
+
+  productRequestId String
+  productRequest   ProductRequest @relation(fields: [productRequestId], references: [id], onDelete: Cascade)
+
+  @@index([productRequestId])
+}
+
+model RequestActivity {
+  id        String   @id @default(uuid())
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  productRequestId String
+  productRequest   ProductRequest @relation(fields: [productRequestId], references: [id], onDelete: Cascade)
+  actorId          String?
+  actor            User?          @relation("RequestActivityActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([productRequestId])
+  @@index([actorId])
+}
+
+model Customer {
+  id           String       @id @default(uuid())
+  name         String
+  email        String
+  phone        String?
+  company      String?
+  customerType CustomerType
+  address      String?
+  country      String?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  userId       String?      @unique
+
+  user            User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  productRequests ProductRequest[]
+  activities      CustomerActivity[]
+
+  @@index([email])
+  @@index([customerType])
+}
+
+model CustomerActivity {
+  id        String   @id @default(uuid())
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model ProductionBatch {
+  id             String      @id @default(uuid())
+  batchNumber    String      @unique
+  status         BatchStatus @default(PLANNED)
+  produceType    ProduceType
+  quantity       Float
+  unit           String
+  productionDate DateTime
+  packagingDate  DateTime?
+  notes          String?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  qualityTests QualityControlTest[]
+
+  @@index([batchNumber])
+  @@index([status])
+  @@index([productionDate])
+  @@index([status, productionDate])
+}
+
+model QualityControlTest {
+  id            String   @id @default(uuid())
+  testDate      DateTime @default(now())
+  result        QCResult
+  testerName    String
+  notes         String?
+  weightKg      Float?
+  blemishCount  Int?
+  ripenessLevel Int?
+  createdAt     DateTime @default(now())
+
+  batchId String
+  batch   ProductionBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@index([batchId])
+  @@index([testDate])
+  @@index([result])
+  @@index([batchId, testDate])
+}
+
+model Farmer {
+  id            String       @id @default(uuid())
+  farmerId      String       @unique
+  name          String
+  email         String?
+  phone         String?
+  province      String
+  district      String
+  sector        String?
+  cooperativeId String?
+  supplyStatus  SupplyStatus @default(ACTIVE)
+  hectares      Float?
+  avocadoTrees  Int?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+  userId        String?      @unique
+
+  user             User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  wasteCollections WasteCollection[]
+
+  @@index([farmerId])
+  @@index([province])
+  @@index([district])
+  @@index([cooperativeId])
+  @@index([supplyStatus])
+}
+
+model Cooperative {
+  id           String   @id @default(uuid())
+  name         String   @unique
+  province     String
+  district     String?
+  contactName  String?
+  contactEmail String?
+  contactPhone String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wasteCollections WasteCollection[]
+
+  @@index([name])
+}
+
+model WasteCollection {
+  id               String           @id @default(uuid())
+  reference        String           @unique
+  collectionDate   DateTime
+  quantityKg       Float
+  processingStatus ProcessingStatus @default(PENDING)
+  notes            String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  farmerId String
+  farmer   Farmer @relation(fields: [farmerId], references: [id])
+
+  cooperativeId String?
+  cooperative   Cooperative? @relation(fields: [cooperativeId], references: [id])
+
+  @@index([reference])
+  @@index([collectionDate])
+  @@index([processingStatus])
+  @@index([farmerId])
+  @@index([cooperativeId])
+  @@index([processingStatus, collectionDate])
+}
+
+model ImpactRecord {
+  id          String   @id @default(uuid())
+  title       String
+  description String?
+  category    String
+  metricValue Float?
+  metricUnit  String?
+  year        Int
+  isPublished Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([year])
+  @@index([isPublished])
+}
+
+model PartnershipInquiry {
+  id              String            @id @default(uuid())
+  company         String
+  contactName     String
+  email           String
+  phone           String?
+  partnershipType PartnershipType
+  status          PartnershipStatus @default(PENDING)
+  message         String?
+  assignedUserId  String?
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  assignedUser User? @relation("AssignedPartnership", fields: [assignedUserId], references: [id])
+
+  @@index([status])
+  @@index([partnershipType])
+  @@index([createdAt])
+  @@index([assignedUserId])
+  @@index([status, createdAt])
+}
+
+model Notification {
+  id        String    @id @default(uuid())
+  title     String
+  message   String
+  type      String
+  isRead    Boolean   @default(false)
+  readAt    DateTime?
+  actionUrl String?
+  metadata  Json?
+  createdAt DateTime  @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@index([userId, isRead, createdAt])
+  @@index([userId, isRead, createdAt, id])
+}
+
+model StaffInvitation {
+  id         String    @id @default(uuid())
+  email      String
+  name       String?
+  roleName   String    @default("CLIENT")
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  role         Role   @relation(fields: [roleName], references: [name])
+  invitedById  String
+  invitedBy    User   @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+
+  @@index([email])
+  @@index([expiresAt])
+  @@index([invitedById])
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  action     String
+  entityType String
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  userId String
+  actor  User   @relation("AuditActor", fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@index([entityType])
+  @@index([entityId])
+}
+
+model SystemSetting {
+  key       String   @id
+  value     Json
+  group     String   @default("general")
+  label     String?
+  updatedAt DateTime @updatedAt
+
+  @@index([group])
+}

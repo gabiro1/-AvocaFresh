@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert/strict'; import { assertScopedCursor,cursorArgs } from '../src/services/cursorPagination.js';
+test('scoped cursor accepts a row inside the current filter',async()=>{let query;const model={findFirst:async(args)=>{query=args;return{id:'cursor'}}};await assertScopedCursor(model,'cursor',{status:'ACTIVE'});assert.deepEqual(query.where,{AND:[{status:'ACTIVE'},{id:'cursor'}]})});
+test('scoped cursor rejects missing or out-of-filter rows with controlled 400',async()=>{const model={findFirst:async()=>null};await assert.rejects(()=>assertScopedCursor(model,'cursor',{status:'ACTIVE'}),(error)=>error.statusCode===400&&error.code==='INVALID_CURSOR')});
+test('cursor args skip exactly one boundary row',()=>{assert.deepEqual(cursorArgs('abc'),{cursor:{id:'abc'},skip:1});assert.deepEqual(cursorArgs(),{cursor:undefined,skip:undefined})});

@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 30% 97%;
+    --foreground: 150 40% 8%;
+    --card: 40 30% 97%;
+    --card-foreground: 150 40% 8%;
+    --popover: 40 30% 97%;
+    --popover-foreground: 150 40% 8%;
+    --primary: 142 71% 45%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 150 20% 94%;
+    --secondary-foreground: 150 20% 15%;
+    --muted: 150 15% 93%;
+    --muted-foreground: 150 10% 40%;
+    --accent: 142 71% 45%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 150 15% 88%;
+    --input: 150 15% 88%;
+    --ring: 142 71% 45%;
+    --radius: 0.5rem;
+
+    --landing-forest: 150 60% 7%;
+    --landing-cream: 40 30% 97%;
+    --landing-technical: 150 50% 5%;
+    --landing-border-subtle: 150 20% 85%;
+  }
+
+  .dark {
+    --background: 0 0% 0%;
+    --foreground: 150 10% 92%;
+    --card: 150 20% 4%;
+    --card-foreground: 150 10% 92%;
+    --popover: 150 20% 4%;
+    --popover-foreground: 150 10% 92%;
+    --primary: 142 71% 45%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 150 15% 9%;
+    --secondary-foreground: 150 10% 85%;
+    --muted: 150 15% 8%;
+    --muted-foreground: 150 8% 52%;
+    --accent: 142 71% 45%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 150 15% 12%;
+    --input: 150 15% 10%;
+    --ring: 142 71% 45%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
+
+  * {
+    scrollbar-width: none;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: 'rlig' 1, 'calt' 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  .auth-gradient {
+    background: linear-gradient(135deg, hsl(142, 71%, 45%) 0%, hsl(142, 60%, 30%) 50%, hsl(142, 71%, 20%) 100%);
+  }
+
+  .auth-mesh {
+    background-image:
+      radial-gradient(at 40% 20%, hsla(142, 71%, 45%, 0.3) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsla(142, 60%, 40%, 0.2) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsla(142, 71%, 35%, 0.2) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, hsla(142, 50%, 30%, 0.15) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(142, 71%, 45%, 0.1) 0px, transparent 50%);
+  }
+
+  .auth-float {
+    animation: authFloat 6s ease-in-out infinite;
+  }
+
+  .auth-float-delayed {
+    animation: authFloat 6s ease-in-out 2s infinite;
+  }
+
+  .auth-pulse-slow {
+    animation: authPulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .dark .glass-card {
+    background: rgba(0, 0, 0, 0.7);
+  }
+
+  .input-modern {
+    @apply h-12 rounded-xl border border-border bg-background/50 px-4 text-sm transition-all duration-200;
+    @apply placeholder:text-muted-foreground/80;
+    @apply focus:border-primary focus:bg-background focus:ring-2 focus:ring-primary/20 focus:outline-none;
+  }
+
+  .btn-modern {
+    @apply h-12 rounded-xl font-medium transition-all duration-200;
+    @apply active:scale-[0.98];
+  }
+
+  .auth-divider {
+    @apply relative flex items-center py-4;
+  }
+
+  .auth-divider::before,
+  .auth-divider::after {
+    content: '';
+    @apply flex-1 border-t border-border;
+  }
+
+  .auth-divider span {
+    @apply px-4 text-xs font-medium text-muted-foreground uppercase tracking-wider;
+  }
+
+  .text-gradient-green {
+    background: linear-gradient(135deg, hsl(142, 71%, 45%), hsl(142, 50%, 35%));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}
+
+@keyframes authFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  33% { transform: translateY(-10px) rotate(1deg); }
+  66% { transform: translateY(5px) rotate(-1deg); }
+}
+
+@keyframes authPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.8; }
+}
+
+@keyframes authSlideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes authSlideRight {
+  from { opacity: 0; transform: translateX(-20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes authFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
