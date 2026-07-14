@@ -99,3 +99,5 @@ npm run build
 Additional backend commands: `npm run start`, `npm run worker`, `npm run db:studio`, and `npm run db:seed`.
 
 On Windows, `prisma generate` can fail with an `EPERM` rename error when a dev server, test runner, editor extension, or Prisma Studio holds the query-engine DLL. Stop the relevant process normally, close Prisma Studio, then rerun generation. If it remains locked, restart the terminal/editor or Windows. Do not kill unrelated processes or delete generated engines as a workaround.
+
+# -AvocaFresh
