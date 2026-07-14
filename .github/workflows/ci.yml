@@ -9,25 +9,240 @@ on:
     branches:
       - main
 
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: avocafresh-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  ci-check:
-    name: AvocaFresh CI Check
+  frontend-ci:
+    name: Frontend CI
+
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Lint frontend
+        run: npm run lint
+
+      - name: Build frontend
+        env:
+          VITE_API_BASE_URL: http://127.0.0.1:3000/api/v1
+        run: npm run build
+
+  backend-ci:
+    name: Backend CI
+
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: avocafresh_ci
+
+        ports:
+          - 5432:5432
+
+        options: >-
+          --health-cmd "pg_isready -U postgres -d avocafresh_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+
+        ports:
+          - 6379:6379
+
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    env:
+      NODE_ENV: test
+      PORT: 3000
+
+      DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/avocafresh_ci?schema=public
+
+      DEMO_SEED_ENABLED: "false"
+
+      JWT_SECRET: avocafresh-ci-test-secret-do-not-use-in-production
+      JWT_EXPIRES_IN: 1h
+
+      CLIENT_URL: http://localhost:5173
+
+      REDIS_URL: redis://127.0.0.1:6379
+
+      EMAIL_PROVIDER: disabled
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20.x"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install backend dependencies
+        run: npm ci
+
+      - name: Lint backend
+        run: npm run lint
+
+      - name: Verify Prisma schema formatting
+        run: |
+          npx prisma format
+          git diff --exit-code -- prisma/schema.prisma
+
+      - name: Validate Prisma schema
+        run: npx prisma validate
+
+      - name: Generate Prisma client
+        run: npm run db:generate
+
+      - name: Validate seed JavaScript syntax
+        run: node --check prisma/seed.js
+
+      - name: Apply database migrations
+        run: npx prisma migrate deploy
+
+      - name: Run backend tests
+        run: npm test
+
+      - name: Smoke-test API health endpoints
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          npm start > /tmp/avocafresh-api.log 2>&1 &
+          API_PID=$!
+
+          cleanup() {
+            kill "$API_PID" 2>/dev/null || true
+          }
+
+          trap cleanup EXIT
+
+          API_READY=false
+
+          for attempt in {1..20}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/health > /dev/null; then
+              API_READY=true
+              break
+            fi
+
+            if ! kill -0 "$API_PID" 2>/dev/null; then
+              echo "AvocaFresh API exited before becoming healthy."
+              cat /tmp/avocafresh-api.log
+              exit 1
+            fi
+
+            sleep 1
+          done
+
+          if [ "$API_READY" != "true" ]; then
+            echo "AvocaFresh API did not become healthy in time."
+            cat /tmp/avocafresh-api.log
+            exit 1
+          fi
+
+          echo "Testing API liveness endpoint"
+
+          curl \
+            --fail \
+            --show-error \
+            --silent \
+            http://127.0.0.1:3000/api/health
+
+          echo
+
+          echo "Testing API database readiness endpoint"
+
+          curl \
+            --fail \
+            --show-error \
+            --silent \
+            http://127.0.0.1:3000/api/health/ready
+
+          echo
+
+      - name: Smoke-test email worker startup
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          node src/workers/index.js > /tmp/avocafresh-worker.log 2>&1 &
+          WORKER_PID=$!
+
+          sleep 5
+
+          if ! kill -0 "$WORKER_PID" 2>/dev/null; then
+            echo "AvocaFresh worker exited unexpectedly."
+            cat /tmp/avocafresh-worker.log
+            exit 1
+          fi
+
+          echo "AvocaFresh worker started successfully."
+
+          kill -TERM "$WORKER_PID"
+          wait "$WORKER_PID"
+
+  ci-gate:
+    name: CI Gate
+
+    if: always()
+
+    needs:
+      - frontend-ci
+      - backend-ci
 
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout AvocaFresh repository
-        uses: actions/checkout@v4
-
-      - name: Display CI information
+      - name: Verify all required CI jobs passed
+        shell: bash
         run: |
-          echo "AvocaFresh CI pipeline started"
-          echo "Repository: ${{ github.repository }}"
-          echo "Branch: ${{ github.ref }}"
-          echo "Commit: ${{ github.sha }}"
+          echo "Frontend result: ${{ needs.frontend-ci.result }}"
+          echo "Backend result: ${{ needs.backend-ci.result }}"
 
-      - name: Check repository structure
-        run: ls -la
+          if [ "${{ needs.frontend-ci.result }}" != "success" ] || \
+             [ "${{ needs.backend-ci.result }}" != "success" ]; then
+            echo "One or more required CI jobs failed."
+            exit 1
+          fi
 
-      - name: CI completed
-        run: echo "AvocaFresh basic CI check completed successfully"
+          echo "All required AvocaFresh CI jobs passed."
