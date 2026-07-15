@@ -115,17 +115,17 @@ model User {
   createdAt     DateTime      @default(now())
   updatedAt     DateTime      @updatedAt
 
-  role               Role               @relation(fields: [roleName], references: [name])
-  assignedRequests   ProductRequest[]   @relation("AssignedUser")
-  ownedRequests      ProductRequest[]   @relation("RequestOwner")
+  role                 Role                 @relation(fields: [roleName], references: [name])
+  assignedRequests     ProductRequest[]     @relation("AssignedUser")
+  ownedRequests        ProductRequest[]     @relation("RequestOwner")
   assignedPartnerships PartnershipInquiry[] @relation("AssignedPartnership")
-  clientProfile      ClientProfile?
-  customer           Customer?
-  farmer             Farmer?
-  requestActivities  RequestActivity[]  @relation("RequestActivityActor")
-  auditLogs          AuditLog[]         @relation("AuditActor")
-  notifications      Notification[]
-  sentInvitations    StaffInvitation[]  @relation("InvitationSender")
+  clientProfile        ClientProfile?
+  customer             Customer?
+  farmer               Farmer?
+  requestActivities    RequestActivity[]    @relation("RequestActivityActor")
+  auditLogs            AuditLog[]           @relation("AuditActor")
+  notifications        Notification[]
+  sentInvitations      StaffInvitation[]    @relation("InvitationSender")
 
   @@index([email])
   @@index([roleName])
@@ -430,9 +430,9 @@ model StaffInvitation {
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
 
-  role         Role   @relation(fields: [roleName], references: [name])
-  invitedById  String
-  invitedBy    User   @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
+  role        Role   @relation(fields: [roleName], references: [name])
+  invitedById String
+  invitedBy   User   @relation("InvitationSender", fields: [invitedById], references: [id], onDelete: Restrict)
 
   @@index([email])
   @@index([expiresAt])
