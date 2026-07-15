@@ -14,7 +14,7 @@ test('role notification helper targets unique active roles and excludes the acto
   };
   const count = await notifyActiveRoles(tx, { roles: ['SALES', 'ADMIN', 'SALES'], excludeUserId: 'actor', notification: { title: 'New request', message: 'AF-1 needs review.', type: 'NEW_PRODUCT_REQUEST' } });
   assert.equal(count, 2);
-  assert.deepEqual(calls.where.role.in, ['SALES', 'ADMIN']);
+  assert.deepEqual(calls.where.roleName.in, ['SALES', 'ADMIN']);
   assert.equal(calls.where.accountStatus, 'ACTIVE');
   assert.deepEqual(calls.where.id, { not: 'actor' });
   assert.deepEqual(calls.data.map((row) => row.userId), ['sales', 'admin']);

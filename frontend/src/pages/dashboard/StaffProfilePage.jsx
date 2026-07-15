@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Pencil, Shield, Clock, Lock, Smartphone, CheckCircle, Save, X } from 'lucide-react';
 import { selfService } from '../../services/selfService';
-import { ROLES } from '../../constants';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';

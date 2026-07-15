@@ -2,7 +2,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { Building2, Bell, Shield, RotateCcw, Save, Loader2, ChevronRight, Lock } from 'lucide-react';
 import { settingsService } from '../../services/settingsService';
-import { useAuth } from '../../hooks/useAuth';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card';
 import { Input } from '../../components/ui/input';
@@ -69,7 +68,6 @@ function SettingRow({ setting, onChange }) {
 }
 
 export default function SystemSettingsPage() {
-  const { user } = useAuth();
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [settings, setSettings] = useState([]);
@@ -83,7 +81,9 @@ export default function SystemSettingsPage() {
       if (!r.success) throw new Error(r.error?.message);
       setSettings(r.data);
       const groups = [...new Set(r.data.map((s) => s.group))];
-      if (groups.length && !activeGroup) setActiveGroup(groups[0]);
+      if (groups.length) {
+        setActiveGroup((current) => current || groups[0]);
+      }
     } catch (e) { toast.error(e.message || 'Failed to load settings'); }
     finally { setLoading(false); }
   }, []);

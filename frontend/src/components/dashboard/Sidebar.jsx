@@ -10,7 +10,7 @@ import { navigationForRole } from './dashboard-navigation';
 
 const roleLabel = (role) => role?.replaceAll('_', ' ').toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-export default function Sidebar({ onNavigate, className, collapsed = false, onToggleCollapsed }) {
+export default function Sidebar({ onNavigate, className, collapsed = false }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const { toggleTheme } = useTheme();

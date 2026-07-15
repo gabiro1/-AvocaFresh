@@ -9,7 +9,7 @@ export default function DashboardLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   return (
     <div className="min-h-screen bg-background lg:flex">
-      <Sidebar collapsed={sidebarCollapsed} onToggleCollapsed={() => setSidebarCollapsed((value) => !value)} className="fixed inset-y-0 left-0 z-40 hidden lg:flex" />
+      <Sidebar collapsed={sidebarCollapsed} className="fixed inset-y-0 left-0 z-40 hidden lg:flex" />
       <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
         <SheetContent className="p-0 lg:hidden"><Sidebar className="w-full border-r-0" onNavigate={() => setNavigationOpen(false)} /></SheetContent>
       </Sheet>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Shield, Plus, Pencil, Trash2, GripVertical, Lock } from 'lucide-react';
+import { Shield, Plus, Pencil, Trash2, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { PageHeader } from '../../components/ui/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';

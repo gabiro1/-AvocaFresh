@@ -26,7 +26,7 @@ test('production error responses preserve safe operational 4xx messages but hide
 });
 test('Phase 10 source enforces invitation role sync and production delivery guard', () => {
   const service=fs.readFileSync(new URL('../src/services/userService.js',import.meta.url),'utf8'); const controller=fs.readFileSync(new URL('../src/controllers/userController.js',import.meta.url),'utf8');
-  assert.match(service,/staffInvitation\.updateMany[\s\S]*data: \{ role \}/); assert.match(controller,/EMAIL_DELIVERY_UNAVAILABLE/); assert.match(controller,/await import\('\.\.\/queues\/invitationProducer\.js'\)/); assert.match(controller,/compensateFailedInvitation/);
+  assert.match(service,/staffInvitation\.updateMany[\s\S]*data: \{ roleName: role \}/); assert.match(controller,/EMAIL_DELIVERY_UNAVAILABLE/); assert.match(controller,/await import\('\.\.\/queues\/invitationProducer\.js'\)/); assert.match(controller,/compensateFailedInvitation/);
 });
 test('failed reinvite compensation preserves existing invited account', () => {
   assert.equal(compensationAccountAction(false),'KEEP_INVITED');

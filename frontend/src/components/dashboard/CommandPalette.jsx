@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { Search, FileText, Users, Boxes, ClipboardCheck, Sprout, Recycle, BarChart3, Handshake, Settings, UserCog, Shield, LayoutDashboard, ArrowRight, Command } from 'lucide-react';
+import { Search, FileText, Users, Boxes, ClipboardCheck, Sprout, Recycle, BarChart3, Handshake, Settings, UserCog, Shield, LayoutDashboard, ArrowRight } from 'lucide-react';
 import { navigationForRole } from './dashboard-navigation';
 
 const NAV_ICONS = {

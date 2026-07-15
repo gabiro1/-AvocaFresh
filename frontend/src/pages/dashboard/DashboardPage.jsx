@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, BarChart3, Boxes, ClipboardCheck, Leaf, RefreshCw, ShoppingCart, Users, TrendingUp, Plus, ArrowRight } from 'lucide-react';
+import { AlertCircle, BarChart3, Boxes, ClipboardCheck, Leaf, RefreshCw, ShoppingCart, Users, TrendingUp, ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DashboardPageHeader } from '../../components/ui/page-header';
 import { StatCard } from '../../components/ui/stat-card';

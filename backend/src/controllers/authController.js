@@ -1,5 +1,4 @@
 import * as authService from '../services/authService.js';
-import * as accountService from '../services/accountService.js';
 import { jwtConfig } from '../config/index.js';
 
 function parseDurationMs(value) {

@@ -19,13 +19,13 @@ test('invitation state rejects expired, used, and revoked invitations', () => {
   assert.equal(invitationState({...base,revokedAt:new Date()}),'REVOKED');
 });
 test('last active administrator and self-lockout are prohibited', async () => {
-  const target={id:'a',role:'ADMIN',accountStatus:'ACTIVE'};
+  const target={id:'a',roleName:'ADMIN',accountStatus:'ACTIVE'};
   await assert.rejects(()=>assertAdminChangeAllowed({user:{count:async()=>1}},target,{id:'b'},'SALES'),{code:'LAST_ACTIVE_ADMIN'});
   await assert.rejects(()=>assertAdminChangeAllowed({user:{count:async()=>2}},target,{id:'a'},undefined,'SUSPENDED'),{code:'SELF_LOCKOUT'});
 });
-test('only ADMIN receives user-management permission', () => {
-  for(const role of ['EXECUTIVE','OPERATIONS','QUALITY_CONTROL','SALES','IMPACT_MANAGER','CLIENT']) assert.equal(hasPermissions(role,[P.USER_MANAGE]),false);
-  assert.equal(hasPermissions('ADMIN',[P.USER_MANAGE]),true);
+test('only ADMIN receives user-management permission', async () => {
+  for(const role of ['EXECUTIVE','OPERATIONS','QUALITY_CONTROL','SALES','IMPACT_MANAGER','CLIENT']) assert.equal(await hasPermissions(role,[P.USER_MANAGE]),false);
+  assert.equal(await hasPermissions('ADMIN',[P.USER_MANAGE]),true);
 });
 test('user query and invite bodies are strict and bounded', () => {
   assert.equal(usersQuery.safeParse({limit:'51'}).success,false); assert.equal(usersQuery.safeParse({limit:'20',unknown:'x'}).success,false);

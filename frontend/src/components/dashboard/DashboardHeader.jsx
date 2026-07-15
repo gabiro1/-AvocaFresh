@@ -7,7 +7,6 @@ import NotificationBell from '../account/NotificationBell';
 import CommandPalette from './CommandPalette';
 import ThemeToggle from '../ui/ThemeToggle';
 import { useAuth } from '../../hooks/useAuth';
-import { cn } from '../../lib/utils';
 
 export default function DashboardHeader({ onOpenNavigation, collapsed, onToggleCollapsed }) {
   const { pathname } = useLocation();
